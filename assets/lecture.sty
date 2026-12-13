@@ -1,0 +1,361 @@
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{lecture}[2026/12/13 v1.2 Science lecture layout]
+
+\newif\iflecture@print
+\newif\iflecture@keepfonts
+\DeclareOption{print}{\lecture@printtrue}
+\DeclareOption{keepfonts}{\lecture@keepfontstrue}
+\ProcessOptions\relax
+
+\RequirePackage{iftex}
+\RequireXeTeX
+\@ifundefined{ctexset}{\RequirePackage[heading=true,fontset=fandol]{ctex}}{}
+\RequirePackage{geometry,xcolor}
+\RequirePackage{mathtools,amssymb,bm,esint,amsthm}
+\RequirePackage{array,booktabs,tabularx,longtable,enumitem,needspace,setspace}
+\RequirePackage{caption,tikz,pgfplots,fancyhdr}
+\RequirePackage{hyperref,bookmark}
+
+% Page and fonts. Named colors can be redefined in the document preamble.
+\geometry{a4paper,margin=21mm,headheight=15pt,headsep=11pt,footskip=26pt}
+\definecolor{LecturePaper}{HTML}{F4F4F0}
+\iflecture@print\colorlet{LecturePaper}{white}\fi
+\definecolor{LectureText}{HTML}{1E1E1E}
+\definecolor{LectureNoteText}{HTML}{6D6D69}
+\definecolor{LectureBlue}{HTML}{4785C5}
+\definecolor{LectureOrange}{HTML}{D97757}
+\definecolor{LectureRule}{HTML}{434B54}
+
+\iflecture@keepfonts
+  \newcommand{\LectureNoteFamily}{\ifdefined\kaishu\kaishu\fi}
+\else
+  \@ifl@aded{def}{ctex-fontset-fandol}{%
+    \newcommand{\LectureNoteFamily}{\kaishu}%
+  }{%
+    \setCJKmainfont{FandolSong-Regular.otf}[
+      BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf,
+      BoldItalicFont=FandolSong-Bold.otf]
+    \newCJKfontfamily\LectureNoteFamily{FandolKai-Regular.otf}%
+  }
+  \renewcommand{\rmdefault}{lmr}
+  \renewcommand{\familydefault}{\rmdefault}
+\fi
+
+\newcommand{\LectureBodySize}{12pt}
+\newcommand{\LectureBodyLeading}{20pt}
+\newlength{\LectureParagraphSkip}
+\setlength{\LectureParagraphSkip}{3.5pt minus .5pt}
+\newlength{\LectureDisplaySkip}
+\setlength{\LectureDisplaySkip}{10pt plus 1pt minus 1pt}
+\newlength{\LectureShortDisplaySkip}
+\setlength{\LectureShortDisplaySkip}{8pt plus 1pt}
+\newlength{\LectureMathBaseline}
+\setlength{\LectureMathBaseline}{21pt}
+\newlength{\LectureMathGap}
+\setlength{\LectureMathGap}{6pt}
+
+\newcommand{\lecture@displays}{%
+  \abovedisplayskip=\LectureDisplaySkip
+  \belowdisplayskip=\LectureDisplaySkip
+  \abovedisplayshortskip=\LectureShortDisplaySkip
+  \belowdisplayshortskip=\LectureShortDisplaySkip
+  \jot=2.5pt
+}
+\let\lecture@normalSize\normalsize
+\renewcommand{\normalsize}{%
+  \lecture@normalSize
+  \fontsize{\LectureBodySize}{\LectureBodyLeading}\selectfont
+  \lecture@displays
+}
+\setstretch{1}
+\AtBeginDocument{%
+  \normalsize
+  \setlength{\parindent}{2\ccwd}%
+  \setlength{\parskip}{\LectureParagraphSkip}%
+  \pagecolor{LecturePaper}%
+  \color{LectureText}%
+  \global\let\default@color\current@color
+}
+\setlength{\emergencystretch}{2em}
+\frenchspacing
+\clubpenalty=6000
+\widowpenalty=6000
+\displaywidowpenalty=4000
+\raggedbottom
+\setlist{topsep=3pt,itemsep=1.5pt,parsep=0pt,partopsep=0pt}
+\allowdisplaybreaks[2]
+
+% AMS adds \jot to these lengths when it opens up an alignment.
+\newcommand{\lecture@mathRows}{%
+  \baselineskip=\dimexpr\LectureMathBaseline-\jot\relax
+  \lineskip=\dimexpr\LectureMathGap-\jot\relax
+  \lineskiplimit=\lineskip
+  \setbox\strutbox=\hbox{\vrule width 0pt height 12pt depth 5pt}%
+}
+\AddToHook{env/aligned/begin}{\lecture@mathRows}
+\AddToHook{env/alignedat/begin}{\lecture@mathRows}
+\AddToHook{env/gathered/begin}{\lecture@mathRows}
+\AddToHook{env/align/begin}{\lecture@mathRows}
+\AddToHook{env/align*/begin}{\lecture@mathRows}
+\AddToHook{env/gather/begin}{\lecture@mathRows}
+\AddToHook{env/gather*/begin}{\lecture@mathRows}
+\AddToHook{env/multline/begin}{\lecture@mathRows}
+\AddToHook{env/multline*/begin}{\lecture@mathRows}
+
+% Use actual interline glue in cases, including when fractions exceed the strut.
+\renewcases{cases}{\quad}{$\m@th##$\hfil}{$\m@th##$\hfil}{\lbrace}{.}
+\AddToHook{env/cases/begin}{%
+  \baselineskip=\LectureMathBaseline
+  \lineskip=\LectureMathGap
+  \lineskiplimit=\lineskip
+  \setbox\strutbox=\hbox{\vrule width 0pt height 11pt depth 4pt}%
+  \let\spread@equation\reset@strutbox@
+}
+\newenvironment{LectureDisplayPadding}[2]{%
+  \setlength{\abovedisplayskip}{#1}%
+  \setlength{\belowdisplayskip}{#2}%
+  \abovedisplayshortskip=\abovedisplayskip
+  \belowdisplayshortskip=\belowdisplayskip
+}{\ignorespacesafterend}
+\newcommand{\LectureKeyFormula}[1]{%
+  {\setlength{\fboxrule}{.4pt}\setlength{\fboxsep}{3pt}\boxed{#1}}}
+
+% Formal knowledge structure.
+\newcommand{\lecture@headingFont}[2]{%
+  \normalfont\bfseries\fontsize{#1}{#2}\selectfont}
+\ifdefined\chapter
+  \ctexset{chapter={name={第,章},number=\chinese{chapter},afterindent=true,
+    nameformat={},titleformat={},format=\centering\lecture@headingFont{24.88pt}{32pt},
+    beforeskip=0pt,afterskip=16pt}}
+\fi
+\ctexset{
+  section={format=\lecture@headingFont{17.28pt}{24pt},afterindent=true,
+    beforeskip=11pt plus 2pt minus 1pt,afterskip=4.5pt},
+  subsection={format=\lecture@headingFont{14.4pt}{21pt},afterindent=true,
+    beforeskip=9pt plus 1pt minus 1pt,afterskip=4pt},
+  subsubsection={format=\lecture@headingFont{12pt}{20pt},afterindent=true,
+    beforeskip=7pt plus 1pt minus 1pt,afterskip=3.5pt}
+}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+% An unspecified bookmark depth follows tocdepth, including later changes.
+\hypersetup{hidelinks,bookmarksnumbered=true,pdfstartview=FitH}
+\newcommand{\lecture@keepWithText}[1]{%
+  \par\if@nobreak\else\Needspace{#1}\fi}
+\AddToHook{cmd/section/before}{\lecture@keepWithText{5\baselineskip}}
+\AddToHook{cmd/subsection/before}{\lecture@keepWithText{4\baselineskip}}
+\AddToHook{cmd/subsubsection/before}{\lecture@keepWithText{4\baselineskip}}
+\ifdefined\chapter
+  \renewcommand{\chaptermark}[1]{\markboth{第\chinese{chapter}章\quad#1}{}}
+\else
+  \renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fi
+\newcommand{\lecture@runningFont}{\normalfont\fontsize{12pt}{15pt}\selectfont}
+\newcommand{\LectureRunningTitle}{\@title}
+\newcommand{\LectureRunningUnit}{\nouppercase{\leftmark}}
+\newsavebox{\lecture@titlebox}
+\newsavebox{\lecture@unitbox}
+\newif\iflecture@headerwarned
+\newcommand{\lecture@header}{%
+  \lecture@runningFont
+  \sbox{\lecture@titlebox}{\LectureRunningTitle}%
+  \sbox{\lecture@unitbox}{\LectureRunningUnit}%
+  \dimen@=\dimexpr\wd\lecture@titlebox+\wd\lecture@unitbox\relax
+  \ifdim\wd\lecture@titlebox>0pt
+    \ifdim\wd\lecture@unitbox>0pt \advance\dimen@ by 1em\fi
+  \fi
+  \hbox to\headwidth{%
+    \ifdim\dimen@>\headwidth
+      % Retain a complete running head. Never clip or shrink a heading.
+      \iflecture@headerwarned\else
+        \global\lecture@headerwarnedtrue
+        \PackageWarningNoLine{lecture}{Running header shortened on page \thepage.
+          Set LectureRunningTitle or LectureRunningUnit}%
+      \fi
+      \ifdim\wd\lecture@unitbox>\headwidth \sbox{\lecture@unitbox}{}\fi
+      \ifdim\wd\lecture@unitbox>0pt \sbox{\lecture@titlebox}{}\fi
+      \ifdim\wd\lecture@titlebox>\headwidth \sbox{\lecture@titlebox}{}\fi
+    \fi
+    \usebox{\lecture@titlebox}\hfil\usebox{\lecture@unitbox}}}
+\fancyhf{}
+\fancyhead[L]{\lecture@header}
+\fancyfoot[C]{\lecture@runningFont\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\lecture@runningFont\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\pagestyle{fancy}
+
+\newcommand{\LectureTitle}{%
+  \par\begingroup\centering\lecture@headingFont{24.88pt}{32pt}\@title\par\endgroup}
+\newcommand{\LectureContents}{%
+  \clearpage
+  \begingroup
+  \pagestyle{plain}\thispagestyle{plain}%
+  \ifdefined\chapter
+    \pdfbookmark[0]{\contentsname}{lecture.contents}%
+  \else
+    \pdfbookmark[1]{\contentsname}{lecture.contents}%
+  \fi
+  \LectureTitle
+  \vspace{.6em}%
+  {\centering\lecture@headingFont{17.28pt}{24pt}\contentsname\par}%
+  \vspace{8pt}%
+  \fontsize{11pt}{16.5pt}\selectfont
+  \setlength{\parskip}{0pt}%
+  \ifdefined\chapter
+    \renewcommand*{\l@chapter}[2]{%
+      \addvspace{6pt}%
+      \@dottedtocline{0}{0pt}{4.6em}{\bfseries ##1}{\bfseries ##2}%
+      \nobreak
+    }%
+  \fi
+  \renewcommand*{\l@section}[2]{%
+    \addvspace{3pt}%
+    \ifdefined\chapter
+      \@dottedtocline{1}{1.2em}{2.8em}{\bfseries ##1}{\bfseries ##2}%
+    \else
+      \@dottedtocline{1}{0pt}{2.8em}{\bfseries ##1}{\bfseries ##2}%
+    \fi
+  }%
+  \renewcommand*{\l@subsection}[2]{\@dottedtocline{2}{2.3em}{3.6em}{##1}{##2}}%
+  \@starttoc{toc}%
+  \clearpage
+  \endgroup
+}
+
+% Teaching blocks are ordinary vertical material, so their bodies can break.
+\newcommand{\lecture@reserve}{%
+  \lecture@keepWithText{\dimexpr3\baselineskip+7pt\relax}\addvspace{7pt}}
+\newcommand{\lecture@heading}[1]{%
+  \noindent\textbf{#1}\par\nobreak
+  \@afterindenttrue\@afterheading
+}
+\newcommand{\LecturePart}[1]{\lecture@reserve\lecture@heading{#1}}
+\newcommand{\LectureStep}[2]{\LecturePart{（#1）#2}}
+% A brief label shares the first line with its explanation.
+\newcommand{\LectureLabel}[1]{%
+  \par\noindent\textbf{#1}\nobreak\hspace{.65em}\ignorespaces}
+% Reserve the measured lead of a short unit, leaving longer material breakable.
+\newcommand{\LectureKeepLines}[1]{\lecture@keepWithText{#1\baselineskip}}
+\newcommand{\lecture@finish}{\par\addvspace{3pt}}
+% Track printed IDs separately from hyperref destinations and label names.
+\newcommand{\lecture@idkey}[2]{%
+  \protected@edef\lecture@id{#2}%
+  \edef\lecture@key{lecture@used@#1@\ifdefined\chapter\thechapter\fi
+    @\expandafter\detokenize\expandafter{\lecture@id}}}
+\newcommand{\lecture@nextfree}[1]{%
+  \addtocounter{#1}{1}%
+  \lecture@idkey{#1}{\csname the#1\endcsname}%
+  \ifcsname\lecture@key\endcsname
+    % Bound the search even when a custom counter prints a constant string.
+    \ifnum\count@>0
+      \advance\count@ by -1\relax
+      \lecture@nextfree{#1}%
+    \fi
+  \fi}
+\newcommand{\lecture@numbered}[4]{%
+  \lecture@reserve
+  \IfNoValueT{#4}{%
+    \count@=\value{#1}\relax
+    \lecture@nextfree{#1}%
+    \addtocounter{#1}{-1}}%
+  \refstepcounter{#1}%
+  \IfValueT{#4}{\def\@currentlabel{#4}}%
+  \lecture@idkey{#1}{\@currentlabel}%
+  \ifcsname\lecture@key\endcsname
+    \PackageError{lecture}{Duplicate #1 number: \lecture@id}%
+      {Two labels would print the same number. Preserve source numbers
+       and assign a distinct identifier to supplemental material.}%
+  \fi
+  \expandafter\global\expandafter\let\csname\lecture@key\endcsname\@empty%
+  \IfValueTF{#3}{\def\@currentlabelname{#3}}{\def\@currentlabelname{#2}}%
+  \lecture@heading{#2~\@currentlabel\IfValueT{#3}{\quad #3}}%
+}
+\newcommand{\lecture@newNumberedBlock}[3]{%
+  \ifdefined\chapter
+    \newcounter{#2}[chapter]%
+    \expandafter\renewcommand\csname the#2\endcsname{\thechapter.\arabic{#2}}%
+  \else
+    \newcounter{#2}%
+  \fi
+  \NewDocumentEnvironment{#1}{o o}
+    {\lecture@numbered{#2}{#3}{##1}{##2}}{\lecture@finish}%
+  \NewDocumentEnvironment{#1*}{o}
+    {\LecturePart{#3\IfValueT{##1}{\quad ##1}}}{\lecture@finish}%
+}
+
+\lecture@newNumberedBlock{LectureDefinition}{lecturedefinition}{定义}
+\lecture@newNumberedBlock{LectureTheorem}{lecturetheorem}{定理}
+\lecture@newNumberedBlock{LectureProperty}{lectureproperty}{性质}
+\lecture@newNumberedBlock{LectureExample}{lectureexample}{例题}
+\lecture@newNumberedBlock{LectureExercise}{lectureexercise}{练习}
+\lecture@newNumberedBlock{LectureSelfTest}{lectureselftest}{自测}
+
+\newenvironment{LectureProof}[1][证明]{%
+  \LecturePart{#1}\pushQED{\qed}%
+}{\popQED\lecture@finish}
+\newenvironment{LectureDerivation}[1][推导]{\LecturePart{#1}}{\lecture@finish}
+\newenvironment{LectureExplanation}[1][解释]{\LecturePart{#1}}{\lecture@finish}
+\newenvironment{LectureConclusion}[1][关键结论]{\LecturePart{#1}}{\lecture@finish}
+\newenvironment{LectureSummary}[1][知识总结]{\LecturePart{#1}}{\lecture@finish}
+
+% Captions, notes and tables use local styles.
+\newcommand{\LectureCaptionLeading}{17pt}
+\newcommand{\LectureCaptionStyle}{%
+  \normalfont\LectureNoteFamily\fontsize{10.5pt}{\LectureCaptionLeading}\selectfont
+  \color{LectureNoteText}%
+}
+\DeclareCaptionFont{lecture}{\LectureCaptionStyle}
+\DeclareCaptionFont{lecturelabel}{\normalfont\bfseries\color{LectureNoteText}}
+\captionsetup{font=lecture,labelfont=lecturelabel,labelsep=quad,
+  format=hang,justification=raggedright,singlelinecheck=false,skip=5pt}
+\captionsetup[table]{singlelinecheck=true}
+\newcommand{\LecturePanelCaption}[1]{%
+  \par\addvspace{3pt}{\raggedright\noindent\LectureCaptionStyle #1\par}%
+}
+\newenvironment{LectureNote}[1][补充说明]{%
+  \LecturePart{#1}\LectureCaptionStyle
+}{\lecture@finish}
+\newcommand{\LectureTableStyle}{%
+  \fontsize{11pt}{20pt}\selectfont
+  \renewcommand{\arraystretch}{1}\setlength{\extrarowheight}{0pt}%
+}
+\newlength{\LectureTableInset}
+\setlength{\LectureTableInset}{6pt}
+\newcommand{\LectureTablePadding}{\hspace{\LectureTableInset}}
+\newenvironment{LectureTable}{\par\LectureTableStyle}{\par}
+\newcommand{\LectureTableFormula}[1]{%
+  \raisebox{0pt}[\dimexpr\height+3pt\relax][\dimexpr\depth+3pt\relax]{\(#1\)}%
+}
+\newenvironment{LecturePanel}[1]{%
+  \begin{minipage}[t]{#1}\vspace{0pt}\centering
+}{\end{minipage}}
+\newenvironment{LecturePanelGraphic}[1]{%
+  \par\begin{minipage}[c][#1][c]{\linewidth}\centering
+}{\end{minipage}\par}
+
+\usetikzlibrary{arrows.meta,calc,positioning}
+\tikzset{
+  lecture figure/.style={
+    line cap=round,line join=round,
+    >={Stealth[length=2.05mm,width=1.4mm]},
+    every node/.append style={font=\small,inner sep=1.5pt}
+  },
+  lecture field/.style={LectureBlue!88!black,thick},
+  lecture current/.style={LectureOrange!88!black,thick},
+  lecture guide/.style={LectureRule!70,densely dashed,thin},
+  lecture axis line/.style={LectureRule,thin,->}
+}
+\pgfplotsset{compat=1.18,
+  lecture axis/.style={
+    width=.83\linewidth,height=5cm,axis lines=left,
+    label style={font=\small},tick label style={font=\footnotesize},
+    legend style={font=\footnotesize,draw=none,fill=none},
+    tick align=outside,grid=major,major grid style={LectureRule!12},
+    every axis plot/.append style={thick,samples=101}
+  }
+}
+\endinput

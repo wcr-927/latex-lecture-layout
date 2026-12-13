@@ -1,0 +1,265 @@
+\documentclass[12pt,oneside,openany,fontset=fandol]{ctexbook}
+\usepackage{lecture}
+
+\title{理科讲义排版样例}
+
+\begin{document}
+\LectureContents
+
+\chapter{静磁场与空间几何}\label{ch:magnetism}
+\section{矢势及其规范}
+\subsection{定义与变换}
+
+在稳恒电流问题中，磁场满足无散条件。引入磁矢势以后，可以先求出矢势，再由旋度得到磁感应强度。这样处理把场的约束与具体计算联系起来。以下记号用粗体表示矢量，用 $\mathrm d$ 表示微分，用直体表示单位。
+
+\begin{LectureDefinition}[磁矢势]\label{def:potential}
+在能够表示为旋度的区域内，满足下式的矢量场 $\boldsymbol A$ 称为 $\boldsymbol B$ 的一个磁矢势。
+\begin{equation}\label{eq:curl}
+  \LectureKeyFormula{\boldsymbol B=\nabla\times\boldsymbol A}
+\end{equation}
+式 \eqref{eq:curl} 自动满足 $\nabla\cdot\boldsymbol B=0$。
+\end{LectureDefinition}
+
+\begin{LectureTheorem}[规范变换]\label{thm:gauge}
+设 $\psi$ 二阶连续可微。由 $\boldsymbol A+\nabla\psi$ 得到的磁场与由 $\boldsymbol A$ 得到的相同。
+\end{LectureTheorem}
+
+\begin{LectureProof}
+利用旋度的线性与混合偏导的交换律，得到
+\begin{align*}
+\nabla\times(\boldsymbol A+\nabla\psi)
+ &=\nabla\times\boldsymbol A+\nabla\times\nabla\psi\\
+ &=\nabla\times\boldsymbol A.\qedhere
+\end{align*}
+\end{LectureProof}
+
+\begin{LectureExplanation}[磁矢势为什么不唯一？]
+式 \eqref{eq:curl} 规定的是 $\boldsymbol A$ 的旋度。定理 \ref{thm:gauge} 说明，梯度项可以改变矢势，却给出相同的磁场。
+\end{LectureExplanation}
+
+\begin{LectureProperty*}[笛卡尔分量]
+三个分量可写成同一个联立式。每一行都含有两个显示型分式。
+\[
+\begin{cases}
+ B_x=\dfrac{\partial A_z}{\partial y}-\dfrac{\partial A_y}{\partial z},\\
+ B_y=\dfrac{\partial A_x}{\partial z}-\dfrac{\partial A_z}{\partial x},\\
+ B_z=\dfrac{\partial A_y}{\partial x}-\dfrac{\partial A_x}{\partial y}.
+\end{cases}
+\]
+\end{LectureProperty*}
+
+\subsection{向量、矩阵与边界}
+\subsubsection{矩阵记号}
+
+反对称矩阵可以把叉乘表示成线性映射。令 $\boldsymbol u=(u_1,u_2,u_3)^{\mathsf T}$，则
+\begin{equation}\label{eq:matrix}
+  [\boldsymbol u]_\times=
+  \begin{bmatrix}
+   0&-u_3&u_2\\
+   u_3&0&-u_1\\
+   -u_2&u_1&0
+  \end{bmatrix},
+  \qquad [\boldsymbol u]_\times\boldsymbol v=\boldsymbol u\times\boldsymbol v .
+\end{equation}
+这里 $\mathsf T$ 表示转置。不同坐标系中的分量表达可能不同，但同一个叉乘的几何方向保持一致。
+
+\begin{LectureProperty}[反对称性]\label{prop:skew}
+由式 \eqref{eq:matrix} 逐项比较可得 $[\boldsymbol u]_\times^{\mathsf T}=-[\boldsymbol u]_\times$。
+\end{LectureProperty}
+
+\begin{LectureExample}[均匀磁场的一个矢势]\label{ex:uniform}
+\LectureLabel{题干}设均匀磁场为 $\boldsymbol B=B_0\boldsymbol e_z$，验证
+$\boldsymbol A=-B_0y\boldsymbol e_x$。
+
+\LecturePart{解答}
+将 $A_x=-B_0y$、$A_y=A_z=0$ 代入旋度的分量式，得
+\[
+ B_x=B_y=0,\qquad B_z=-\frac{\partial A_x}{\partial y}=B_0 .
+\]
+
+\LecturePart{结果讨论}
+该矢势的散度为零。选择 $\psi=B_0xy$，可得到另一组表达
+$\boldsymbol A'=B_0x\boldsymbol e_y$。两者描述\allowbreak\mbox{同一均匀磁场。}
+\end{LectureExample}
+
+\begin{LectureNote}
+在纸面上，粗体、上下标和单位直体有不同的作用。若同一符号在不同小节指不同的量，在首次出现处补充定义有助于交叉阅读。
+\end{LectureNote}
+
+\section{圆形电流线圈的轴线磁场}
+\subsection{几何与曲线}
+
+设线圈半径为 $a$，电流为 $I$。轴上场点到圆心的距离为 $z$。归一化距离 $s=z/a$ 可用于比较不同半径的线圈。
+
+\begin{figure}[htbp]
+\centering
+\begin{LecturePanel}{.35\linewidth}
+\begin{LecturePanelGraphic}{5.3cm}
+\begin{tikzpicture}[lecture figure,scale=.88]
+  \draw[lecture axis line] (0,-.58)--(0,2.53) node[above] {$z$};
+  \draw[lecture current] (0,0) ellipse (1.58 and .46);
+  \draw[lecture current,->] (1.58,0) arc[start angle=0,end angle=48,x radius=1.58,y radius=.46];
+  \draw[lecture guide] (0,0)--(1.58,0) node[midway,below] {$a$};
+  \fill[LectureText] (0,1.46) circle (1.7pt) node[left] {$P$};
+  \draw[lecture field,->] (0,1.54)--(0,2.15) node[right] {$\boldsymbol B(P)$};
+  \node[below right,text=LectureOrange!80!black] at (1.42,-.14) {$I$};
+\end{tikzpicture}
+\end{LecturePanelGraphic}
+\LecturePanelCaption{几何关系。$P$ 位于圆环轴线上，箭头示意该处的磁场方向。}
+\end{LecturePanel}\hfill
+\begin{LecturePanel}{.60\linewidth}
+\begin{LecturePanelGraphic}{5.3cm}
+\begin{tikzpicture}[lecture figure]
+\begin{axis}[lecture axis,width=\linewidth,height=4.45cm,
+  xmin=0,xmax=3,ymin=0,ymax=1.10,domain=0:3,
+  xlabel={$s=z/a$},ylabel={$B(z)/B(0)$},xtick={0,1,2,3},
+  ytick={0,.25,.5,.75,1},legend pos=north east]
+  \addplot[LectureBlue,very thick] {(1+x*x)^(-1.5)};
+  \addlegendentry{$(1+s^2)^{-3/2}$}
+  \addplot[only marks,mark=*,LectureBlue,forget plot]
+    coordinates {(0,1) (1,.35355339) (2,.08944272)};
+\end{axis}
+\end{tikzpicture}
+\end{LecturePanelGraphic}
+\LecturePanelCaption{归一化曲线。圆点标出 $s=0,1,2$ 的读数。\mbox{横轴以线圈半径为单位。}}
+\end{LecturePanel}
+\caption{同一圆形线圈的几何关系与归一化轴线磁场。将示意图与曲线并排，\mbox{可对照距离定义和函数取值。}}
+\label{fig:ring}
+\end{figure}
+
+\begin{LectureDerivation}[从毕奥–萨伐尔定律得到曲线]
+\LectureStep{1}{写出投影积分}
+轴线上每个电流元到场点的距离均为 $(a^2+z^2)^{1/2}$。绕圆环积分时，垂直于轴的贡献\allowbreak\mbox{相消，}轴向分量为
+\begin{align}
+ B_z(z)&=\frac{\mu_0 I}{4\pi}
+          \int_0^{2\pi}\frac{a^2}{(a^2+z^2)^{3/2}}\,\mathrm d\phi
+          \label{eq:ring-integral}\\
+       &=\frac{\mu_0 I a^2}{2(a^2+z^2)^{3/2}} .
+          \label{eq:ring}
+\end{align}
+
+\LectureStep{2}{选择参考值}
+在圆心，$B(0)=\mu_0 I/(2a)$。式 \eqref{eq:ring} 除以该参考值，给出图 \ref{fig:ring} 所示的无量纲函数。
+\[
+ \frac{B_z(z)}{B(0)}
+ =\frac{a^3}{(a^2+z^2)^{3/2}}=(1+s^2)^{-3/2}.
+\]
+\subsection{局部展开与远场极限}
+
+\LectureStep{3}{近轴展开的起点}
+令 $f(s)=(1+s^2)^{-3/2}$。因为 $f(-s)=f(s)$，近轴展开只含偶次项，可用 $s^2$ 作小量。
+
+应用二项式展开，保留至六次项，得
+\begin{equation}\label{eq:series}
+ \frac{B_z(z)}{B(0)}
+ = 1-\frac{3}{2}\left(\frac za\right)^2
+   +\frac{15}{8}\left(\frac za\right)^4
+   -\frac{35}{16}\left(\frac za\right)^6
+   +O\!\left(\left(\frac za\right)^8\right),\qquad |z|\ll a .
+\end{equation}
+大 $O$ 记号给出余项的阶。图上的 $s=1,2$ 读数仍采用精确式 \eqref{eq:ring}。
+
+\LectureStep{4}{在远处改选小量}
+当 $|z|\gg a$ 时，从分母提出 $|z|^3$，用 $a^2/z^2$ 作小量。
+\begin{align}
+ B_z(z)
+  &=\frac{\mu_0 I a^2}{2|z|^3}
+       \left(1+\frac{a^2}{z^2}\right)^{-3/2}\\
+  &=\frac{\mu_0 I a^2}{2|z|^3}
+       \left[1-\frac{3a^2}{2z^2}
+       +O\!\left(\frac{a^4}{z^4}\right)\right].
+\end{align}
+近轴首项给出圆心场强，远场首项给出距离依赖。
+
+\LectureStep{5}{利用极限检验结果}
+在精确式中分别取圆心和远场极限。
+\begin{gather*}
+ f(0)=1,\qquad \lim_{|s|\to\infty} |s|^3f(s)=1,\\
+ \lim_{z\to 0}B_z(z)=\frac{\mu_0 I}{2a},
+ \qquad
+ \lim_{|z|\to\infty}|z|^3B_z(z)=\frac{\mu_0 I a^2}{2}.
+\end{gather*}
+磁偶极矩 $I\pi a^2$ 给出相同的轴向远场系数。
+\end{LectureDerivation}
+
+\begin{table}[htbp]
+\caption{轴线磁场的几个归一化读数。末列四舍五入至四位小数。}
+\label{tab:ring}
+\begin{LectureTable}
+\centering
+\begin{tabular}{@{\LectureTablePadding}ccc@{\LectureTablePadding}}
+\toprule
+位置 $s$ & $B_z/B(0)$ 的精确值 & 数值\\
+\midrule
+$0$ & $1$ & 1.0000\\
+$1$ & \LectureTableFormula{\dfrac{1}{2\sqrt2}} & 0.3536\\
+$2$ & \LectureTableFormula{\dfrac{1}{5\sqrt5}} & 0.0894\\
+\bottomrule
+\end{tabular}
+\end{LectureTable}
+\end{table}
+
+\begin{LectureConclusion}
+图 \ref{fig:ring} 的三个标记与表 \ref{tab:ring} 的读数相对应。
+\end{LectureConclusion}
+
+\begin{LectureSummary}
+矢势通过旋度确定磁场，梯度项体现规范自由度。轴线磁场来自电流元的叠加。近轴与远场展开分别采用各自的小参数，并由同一精确式检验。
+\end{LectureSummary}
+
+\begin{LectureSelfTest}[检查近似条件]\label{test:limit}
+试用一句话分别说明式 \eqref{eq:series} 和远场近似的使用条件。
+
+\LectureLabel{提示}比较 $|z|$ 与 $a$ 的大小。
+
+\LectureLabel{答案}近轴展开使用 $|z|\ll a$，远场展开使用 $|z|\gg a$。
+\end{LectureSelfTest}
+
+\chapter{积分与模型检验}
+\section{多重积分}
+\subsection{量纲与积分区域}
+
+物理积分首先需要明确被积函数、变量和区域。当被积量写成若干单变量因子的乘积，且各变量的积分区间彼此独立时，可以分开计算各个方向的贡献。
+
+\begin{LectureDefinition}[可分离的被积函数]\label{def:separable}
+在矩形区域或长方体区域上，能够写成各坐标单变量函数之积的被积函数称为可分离。这里用单位立方体上的 $xyz$ 作例子。
+\end{LectureDefinition}
+
+\begin{LectureTheorem}[乘积区域上的积分分解]\label{thm:product}
+若三个一元函数均连续，且区域为 $[0,a]\times[0,b]\times[0,c]$，则
+\begin{equation}\label{eq:product}
+ \iiint_{[0,a]\times[0,b]\times[0,c]}f(x)g(y)h(z)\,\mathrm dV
+ =
+ \left(\int_0^a f(x)\,\mathrm dx\right)
+ \left(\int_0^b g(y)\,\mathrm dy\right)
+ \left(\int_0^c h(z)\,\mathrm dz\right).
+\end{equation}
+\end{LectureTheorem}
+
+\begin{LectureProof}
+按 $z$、$y$、$x$ 的顺序积分。先把 $f(x)g(y)$ 提出内层积分，再把内层所得的常数提出中层积分，最后计算外层积分，得到式 \eqref{eq:product}。
+\end{LectureProof}
+
+\begin{LectureExample}[单位立方体上的积分][A.2]\label{ex:box}
+\LectureLabel{题干}求 $\iiint_{[0,1]^3}xyz\,\mathrm dV$。
+
+\LecturePart{解答}
+利用定理 \ref{thm:product} 分解，再分别计算三个一元积分。
+\[
+ \iiint_{[0,1]^3}xyz\,\mathrm dV
+ =\left(\int_0^1 x\,\mathrm dx\right)
+  \left(\int_0^1 y\,\mathrm dy\right)
+  \left(\int_0^1 z\,\mathrm dz\right)
+ =\frac18.
+\]
+\end{LectureExample}
+
+\begin{LectureExercise}[平面区域]
+\begin{enumerate}
+ \item 计算单位正方形上 $xy$ 的二重积分。
+ \item 将结果与例题 \ref{ex:box} 比较。
+\end{enumerate}
+\LectureLabel{提示}比较二重积分与三重积分中的因子数。
+\end{LectureExercise}
+
+\end{document}

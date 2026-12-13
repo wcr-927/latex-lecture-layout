@@ -1,0 +1,4 @@
+interface:
+  display_name: "理科 LaTeX 讲义排版"
+  short_description: "保真迁移理科原稿的结构、公式和教学强调，按原稿及渲染成品核验讲义"
+  default_prompt: "用 $latex-lecture-layout 将原稿保真排成理科讲义，保留正文层次、数学表达与教学停顿，并对照原稿和实际 PDF 验收。"
